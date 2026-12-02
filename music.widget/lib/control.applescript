@@ -8,7 +8,24 @@ on run argv
 	set cmd to "playpause"
 	if (count of argv) > 0 then set cmd to item 1 of argv
 	set apps to {"Music", "Spotify"}
+	-- Prefer the app that is playing right now; otherwise the first paused one.
+	set ordered to {}
 	repeat with anApp in apps
+		tell application "System Events" to set isRunning to (name of processes) contains anApp
+		if isRunning then
+			try
+				using terms from application "Music"
+					tell application anApp
+						if player state is playing then set beginning of ordered to (anApp as string)
+					end tell
+				end using terms from
+			end try
+		end if
+	end repeat
+	repeat with anApp in apps
+		if ordered does not contain (anApp as string) then set end of ordered to (anApp as string)
+	end repeat
+	repeat with anApp in ordered
 		tell application "System Events" to set isRunning to (name of processes) contains anApp
 		if isRunning then
 			if (anApp as string) is "Music" then

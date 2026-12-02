@@ -64,22 +64,22 @@ return spitOutput(metaToGrab)
 ------------------------------------------------
 
 on isMusicPlaying()
+	-- Prefer the app that is actually playing; fall back to a paused one.
 	set apps to {"Music", "Spotify"}
 	set answer to false
+	set pausedApp to ""
 	repeat with anApp in apps
 		tell application "System Events" to set isRunning to (name of processes) contains anApp
 		if isRunning is true then
 			try
 				using terms from application "Music"
 					tell application anApp
-						if (player state is playing) or (player state is paused) then
+						if player state is playing then
 							set musicapp to (anApp as string)
-							set answer to true
-							if player state is paused then
-								set playerState to "paused"
-							else
-								set playerState to "playing"
-							end if
+							set playerState to "playing"
+							return true
+						else if player state is paused and pausedApp is "" then
+							set pausedApp to (anApp as string)
 						end if
 					end tell
 				end using terms from
@@ -88,6 +88,11 @@ on isMusicPlaying()
 			end try
 		end if
 	end repeat
+	if pausedApp is not "" then
+		set musicapp to pausedApp
+		set playerState to "paused"
+		set answer to true
+	end if
 	return answer
 end isMusicPlaying
 
