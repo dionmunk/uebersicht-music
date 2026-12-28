@@ -54,7 +54,12 @@ Edit these at the top of `index.coffee`:
   showTime : true                      # true | false
   showRemainingTime : false            # true | false
   showBothTimes : true                 # true | false
+
+  # --- Appearance ---
+  panelBlur : true                     # true | false
 ```
+
+If the panel flickers, set `panelBlur: false`. Some macOS versions drop the background blur for a frame or two whenever the widget updates, and this turns the blur off completely. It applies to the horizontal and vertical layouts, since square never uses the blur.
 
 ## Installation
 
