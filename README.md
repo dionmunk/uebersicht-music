@@ -67,6 +67,7 @@ The transport-control icons are macOS SF Symbols, rendered to themeable image ma
 ## Notes
 
 - Apple Music exposes the release year and loved/favorited status; Spotify's scripting API does not, so those are omitted for Spotify tracks.
+- You only need one of the two apps installed. If both are open, the widget shows and controls the one that is playing; if both are paused, it stays on the one it showed last.
 - Clicking the shuffle or repeat icon toggles that mode. Repeat cycles off, all, one in Apple Music.
 
 ## Theming

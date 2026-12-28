@@ -64,10 +64,12 @@ return spitOutput(metaToGrab)
 ------------------------------------------------
 
 on isMusicPlaying()
-	-- Prefer the app that is actually playing; fall back to a paused one.
+	-- Prefer the app that is actually playing; fall back to a paused one. If both are
+	-- paused, stay on the one shown last, so pausing never switches the widget over.
 	set apps to {"Music", "Spotify"}
 	set answer to false
 	set pausedApp to ""
+	set lastApp to my cacheGet("musicApp")
 	repeat with anApp in apps
 		tell application "System Events" to set isRunning to (name of processes) contains anApp
 		if isRunning is true then
@@ -78,7 +80,7 @@ on isMusicPlaying()
 							set musicapp to (anApp as string)
 							set playerState to "playing"
 							return true
-						else if player state is paused and pausedApp is "" then
+						else if player state is paused and (pausedApp is "" or (anApp as string) is lastApp) then
 							set pausedApp to (anApp as string)
 						end if
 					end tell
@@ -241,7 +243,10 @@ end getLocalMusicArt
 
 on getSpotifyArt()
 	try
-		tell application "Spotify" to set currentCoverURL to artwork url of current track
+		-- Raw codes for "artwork url of current track". Those words come from Spotify's
+		-- own dictionary, so on a Mac without Spotify they are a syntax error that stops
+		-- this whole script from compiling, even when only Music is used.
+		tell application "Spotify" to set currentCoverURL to «property aUrl» of «property pTrk»
 	on error e
 		my logEvent(e)
 		set currentCoverURL to "NA"
