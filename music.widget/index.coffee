@@ -46,6 +46,13 @@ options =
   # Show elapsed AND remaining on opposite sides of the bar (overrides the above).
   showBothTimes : true                 # true | false
 
+  # --- Appearance -----------------------------------------------------------
+  # Blur the desktop behind the panel. Turn this off if the panel flickers: some
+  # macOS versions drop the blur for a frame or two whenever the widget updates.
+  # With it off, the panel's built-in tint is a little stronger to make up for it.
+  # No effect in the square layout, which never uses the blur.
+  panelBlur : true                     # true | false
+
 command: "music.widget/lib/music.sh"
 refreshFrequency: '1s'
 style: """
@@ -88,9 +95,14 @@ else
     clear: both
     color var(--text, #fff)
     text-shadow: 0 1px 1px rgba(20, 1, 1, 0.2)
-    background var(--panel-bg, rgba(#000, .15))
-    -webkit-backdrop-filter: blur(var(--panel-blur, 48px))
-    backdrop-filter: blur(var(--panel-blur, 48px))
+    if #{options.panelBlur} == false and #{options.layout} != square
+        // No filter at all: blur(0) would still be a backdrop-filter and could
+        // still flicker.
+        background var(--panel-bg, rgba(#000, .25))
+    else
+        background var(--panel-bg, rgba(#000, .15))
+        -webkit-backdrop-filter: blur(var(--panel-blur, 48px))
+        backdrop-filter: blur(var(--panel-blur, 48px))
     padding 10px
     border-radius 10px
 
